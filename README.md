@@ -152,6 +152,28 @@ lines, the planned route, ego speed and pose, weather.
 | Driving agent | TorchRL DreamerV3 with attention over observation tokens, trained in Town01 only (about 4.05 M environment steps) and evaluated on held-out Town02 | A world model learns from replay and imagined rollouts, which DreamerV3 is designed to make data-efficient; slow simulator steps make that matter | Trained mostly on ground-truth inputs (the team's estimate: about 44 h, against at most 11 h on vision inputs), so it is less stable at speed on its own perception |
 | Safety supervisor | Rule checks on every control before it reaches CARLA | Keeps the car safe while the policy learns; its interventions are reported separately | A simulator safeguard, not a real-world guarantee |
 
+### What the team added to the stock models
+
+- **Architecture, driving agent:** a single learned query attends over the
+  perception tokens (lights, objects, route) and the pooled result feeds the
+  DreamerV3 world model (`dreamerv3_attention/model.py`).
+  `dreamerv3_attention/configs/baseline.json` turns the attention off.
+- **Architecture, road model:** a 133 k-parameter lane-paint decoder reads the
+  backbone features of a YOLO11s crossing detector, so one 9.56 M network gives
+  both lanes and crossings.
+- **Training strategy, driving agent:** the actor loss adds an imitation term
+  towards a rule-based route controller (`actor_bc_weight`), and that
+  controller drives one episode in every seven (`expert_episode_interval`, 7
+  for the final model) so the replay buffer keeps recent demonstrations. The
+  safety supervisor stays in the loop during training.
+- **Training strategy, detector:** the two annotators' light boxes were brought
+  to one convention on copies before the final retrain, and images with a
+  yellow light are shown three times per epoch
+  ([perception/training/](perception/training/README.md)).
+
+These are changes to the published DreamerV3, YOLO11s and YOLO26n recipes. No
+literature search was done to check whether others have made the same changes.
+
 ## Results
 
 ### Driving (unseen Town02, camera perception, 32 runs)
@@ -316,6 +338,7 @@ own README).
 | Path | Owner | Contents |
 | --- | --- | --- |
 | `perception/` | This project | Seven-class detector, weights, browser demo, duplicate-box merging |
+| `perception/training/` | This project | Detector training notebooks, label-correction scripts, Round 2 split and frame list |
 | `joint_road_model/` | This project | Lane, crossing and lane-centre model, weights, demo |
 | `dreamerv3_attention/` | This project | Sensors, perception provider (`vision.py`), agent, training, evaluation, viewer, tests |
 | `data/` | This project | Dataset capture and server checks |
