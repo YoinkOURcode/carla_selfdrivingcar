@@ -58,7 +58,7 @@ Our own CARLA captures, labelled by the team.
 
 ## Training
 
-YOLO26n, input 1280, starting from the pretrained checkpoint. A first fine-tune on Round 1, then a retrain on Round 1 and Round 2 together, then a fine-tune at 1280 input, then a final retrain on the corrected labels (1 November 2026): AdamW, learning rate 0.0005 with a cosine schedule, batch 4, mosaic off, seed 3001, a 100-minute limit (about 2.3 epochs). Training images with a yellow light appear three times per epoch. Loss is Ultralytics' standard YOLO26 detection loss. Round 2 validation chose the checkpoint; the test splits were never used for training or selection.
+YOLO26n, input 1280, starting from the pretrained checkpoint. A first fine-tune on Round 1, then a retrain on Round 1 and Round 2 together, then a fine-tune at 1280 input, then a final retrain on the corrected labels (1 November 2026): AdamW, learning rate 0.0005 with a cosine schedule, batch 4, mosaic off, seed 3001, a 100-minute limit (about 2.3 epochs). Training images with a yellow light appear three times per epoch. Loss is Ultralytics' standard YOLO26 detection loss. Round 2 validation chose the checkpoint; the test splits were never used for training or selection. The notebooks and scripts for every step are in [training/](training/README.md).
 
 ## Results
 
